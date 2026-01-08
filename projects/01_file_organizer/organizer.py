@@ -2,7 +2,9 @@ import os
 from pathlib import Path
 
 # Base directory (current working directory)
-BASE_DIR = Path.cwd()
+BASE_DIR = Path.cwd() / "test_files"
+
+DRY_RUN = False
 
 # Files that must NEVER be moved
 EXCLUDED_FILES = {
@@ -28,6 +30,11 @@ def get_category(file_path):
 
 def organize_files():
     for item in BASE_DIR.iterdir():
+        if item.is_dir():
+            continue
+
+        print(f"[SCAN] {item.name}")
+
 
         # Skip protected project files
         if item.name in EXCLUDED_FILES:
@@ -39,9 +46,12 @@ def organize_files():
             target_dir.mkdir(exist_ok=True)
 
             target_path = target_dir / item.name
-            item.rename(target_path)
 
-            print(f"Moved {item.name} -> {category}/")
+            if DRY_RUN:
+                print(f"[DRY RUN] Would move {item.name} -> {category}/")
+            else:
+                item.rename(target_path)
+                print(f"Moved {item.name} -> {category}/")
 
 
 if __name__ == "__main__":
